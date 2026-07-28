@@ -43,7 +43,10 @@ RUN groupadd --system --gid 1001 cyano && \
 ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    PORT=8000
+    PORT=8000 \
+    # Explicit because the installed package sits in site-packages, nowhere near
+    # the data. Without this the service starts fine and serves nothing.
+    CYANOSCOPE_DATA_DIR=/app/data
 
 COPY --from=builder /opt/venv /opt/venv
 
