@@ -14,17 +14,16 @@ the same answers as the reference tools, and says so when it cannot.
 ![NumPy](https://img.shields.io/badge/NumPy-013243?logo=numpy&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-**[Live workbench →](#)**  ·  **[Backend API →](#)**
+**[Live workbench →](https://cyanoscope-web.onrender.com)**  ·  **[Backend API →](https://cyanoscope-api.onrender.com/docs)**
 
 Both run on Render's free tier and sleep when idle, so the first request after a
 quiet spell takes ~50 seconds to cold-start. Load the backend link first, then
 the workbench.
 
-<!-- SCREENSHOT: main workbench view -->
+![The pairwise alignment tool: 16S rRNA from Synechocystis 6803 aligned against Nostoc 7120, with score, bit score, E-value and identity beside the rendered alignment](docs/screenshots/pairwise.png)
 
 ## Table of Contents
 
-- [Screenshots](#screenshots)
 - [Why this exists](#why-this-exists)
 - [Features](#features)
 - [Architecture](#architecture)
@@ -40,44 +39,6 @@ the workbench.
 - [Deployment](#deployment)
 - [Known limitations](#known-limitations)
 - [License](#license)
-
-## Screenshots
-
-<!--
-  Replace each placeholder with a real screenshot after deploying.
-  Suggested: save them under docs/screenshots/ and link relatively.
--->
-
-**Pairwise alignment** — exact Gotoh dynamic programming with affine gaps, in
-four modes. Identity, bit score and E-value beside the rendered alignment.
-
-<!-- SCREENSHOT: docs/screenshots/pairwise.png -->
-
-**Genome search** — a gene located inside a genome by seed-and-extend. Hits
-plotted along the target with strand, coordinates, identity and E-value.
-
-<!-- SCREENSHOT: docs/screenshots/search.png -->
-
-**Phylogeny** — a 16S tree over the five genomes, drawn as an SVG cladogram with
-branch lengths to scale and bootstrap support on internal nodes.
-
-<!-- SCREENSHOT: docs/screenshots/phylogeny.png -->
-
-**Compare genomes** — MinHash ANI matrix. Cells that saturated are shown as
-saturated, not as a number.
-
-<!-- SCREENSHOT: docs/screenshots/compare.png -->
-
-**Motifs** — a PSSM built from aligned sites, rendered as a sequence logo where
-letter height is information content in bits.
-
-<!-- SCREENSHOT: docs/screenshots/motifs.png -->
-
-**Genome analysis** — composition, GC content in sliding windows, and cumulative
-GC skew with the replication origin marked *only* when the signal beats a random
-walk.
-
-<!-- SCREENSHOT: docs/screenshots/genome.png -->
 
 ## Why this exists
 
