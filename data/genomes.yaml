@@ -1,0 +1,56 @@
+# Genome manifest. `make data` (or `cyanoscope fetch`) downloads these from NCBI
+# Entrez into data/genomes/. They are not committed: 18 MB of FASTA does not
+# belong in a git history, and an accession is better provenance than a file
+# someone once downloaded.
+#
+# The panel deliberately spans the phylum rather than sampling one clade deeply.
+
+genomes:
+  - accession: NC_000911.1
+    organism: Synechocystis sp. PCC 6803
+    short_name: Synechocystis 6803
+    length: 3573470
+    gc_content: 0.477
+    notes: >
+      The model cyanobacterium and the first photosynthetic organism ever
+      sequenced (Kaneko et al., 1996). Naturally competent, which is why it
+      became the workhorse for photosynthesis genetics.
+
+  - accession: NC_003272.1
+    organism: Nostoc sp. PCC 7120
+    short_name: Nostoc 7120
+    length: 6413771
+    gc_content: 0.413
+    notes: >
+      Filamentous and multicellular: under nitrogen starvation roughly one cell
+      in ten differentiates into a heterocyst that fixes atmospheric nitrogen.
+      The only genome in this panel carrying nifH.
+
+  - accession: NC_005071.1
+    organism: Prochlorococcus marinus str. MIT 9313
+    short_name: Prochlorococcus MIT9313
+    length: 2410873
+    gc_content: 0.507
+    notes: >
+      The most abundant photosynthetic organism on Earth, and among the smallest.
+      Extensive genome reduction makes it a fast-evolving lineage, which is why
+      it sits on a long branch in the 16S tree.
+
+  - accession: NC_006576.1
+    organism: Synechococcus elongatus PCC 6301
+    short_name: Synechococcus 6301
+    length: 2696255
+    gc_content: 0.555
+    notes: >
+      Freshwater. The organism in which the cyanobacterial circadian clock
+      (kaiABC) was characterised -- the only known circadian oscillator that can
+      be reconstituted from purified proteins in a test tube.
+
+  - accession: CP182899.1
+    organism: Cyanobacterium sp. IPPAS B-1200
+    short_name: Cyanobacterium IPPAS
+    length: 3122734
+    gc_content: 0.380
+    notes: >
+      Halotolerant strain of interest for biotechnology, and the most recently
+      sequenced genome in the set.

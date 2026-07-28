@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+/*
+ * Palette.
+ *
+ * The base is a true neutral grey, not a blue-tinted navy. At low lightness a
+ * navy base under a saturated cyan accent reads as violet, and that combination
+ * is the single thing that makes an interface look generated. Hue lives only in
+ * the accent and in the four base colours.
+ *
+ * The accent is a desaturated green — apt for cyanobacteria without being
+ * literal — and appears only on the active nav item, the primary action, focus
+ * rings and headline figures. Everything else is greyscale.
+ */
+@theme {
+  --color-ink-950: #0b0c0d;
+  --color-ink-900: #101113;
+  --color-ink-850: #16181a;
+  --color-ink-800: #1c1f22;
+  --color-ink-700: #2a2e33;
+  --color-ink-600: #3a3f46;
+  --color-ink-500: #5c636c;
+  --color-ink-400: #858d97;
+  --color-ink-300: #a8b0ba;
+  --color-ink-200: #ccd2d9;
+  --color-ink-100: #e6e9ec;
+
+  --color-algae-700: #17573f;
+  --color-algae-600: #1f7a5c;
+  --color-algae-500: #24916d;
+  --color-algae-400: #2fae84;
+  --color-algae-300: #55c69f;
+  --color-algae-200: #8adcc0;
+
+  /* Nucleotides. Muted deliberately: an alignment grid is mostly colour, and
+     saturated fills at that density are unreadable. */
+  --color-base-a: #6aa84f;
+  --color-base-c: #4a86c8;
+  --color-base-g: #d29343;
+  --color-base-t: #c25e5e;
+
+  --color-warn: #d29343;
+  --color-bad: #c25e5e;
+  --color-good: #2fae84;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-ink-950);
+    color: var(--color-ink-200);
+    font-family:
+      ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* Numbers must line up in tables and coordinate columns. */
+  table,
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-algae-400);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-algae-700);
+    color: var(--color-ink-100);
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+@layer utilities {
+  .font-mono {
+    font-family:
+      "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+      "Liberation Mono", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Scrollbars: visible enough to grab, quiet enough to ignore. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-ink-950);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-ink-700);
+  border: 2px solid var(--color-ink-950);
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-ink-600);
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--color-ink-950);
+}
+
+* {
+  scrollbar-color: var(--color-ink-700) var(--color-ink-950);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

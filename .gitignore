@@ -1,0 +1,36 @@
+# Genomes are fetched from NCBI with `make data`, not committed.
+# The 250 kb demo regions in data/regions/ ARE committed so the hosted UI works.
+data/genomes/*.fasta
+data/genomes/*.fa
+data/genomes/*.gz
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.env
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Node
+node_modules/
+web/dist/
+web/.vite/
+*.log
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+*.swp

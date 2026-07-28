@@ -1,0 +1,38 @@
+# Local development stack: API plus frontend, wired together.
+#   docker compose up
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      CYANOSCOPE_CORS_ORIGINS: "http://localhost:5173,http://localhost:4173"
+      CYANOSCOPE_MAX_UPLOAD_BASES: "20000000"
+    volumes:
+      # Persist downloaded genomes across rebuilds so `cyanoscope fetch` is a
+      # one-time cost rather than something every container start repeats.
+      - ./data/genomes:/app/data/genomes
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4).status==200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  web:
+    image: node:20-alpine
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_URL: "http://localhost:8000"
+    volumes:
+      - ./web:/app
+      - /app/node_modules
+    depends_on:
+      api:
+        condition: service_healthy

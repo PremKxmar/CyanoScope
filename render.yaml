@@ -1,0 +1,62 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+#
+# Two services from this one repository:
+#   cyanoscope-api  -- FastAPI backend, built from the Dockerfile
+#   cyanoscope-web  -- React frontend, served as a static site
+#
+# Dashboard -> New -> Blueprint -> select this repo. Blueprints need a payment
+# method on file; creating the two services by hand on the free tier works
+# identically and takes about five minutes (see docs/DEPLOYMENT.md).
+
+services:
+  - type: web
+    name: cyanoscope-api
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: CYANOSCOPE_CORS_ORIGINS
+        # Set this to the static site's URL after the first deploy. Left as "*"
+        # the API is an open compute endpoint for anyone's page.
+        value: "*"
+      - key: CYANOSCOPE_MAX_UPLOAD_BASES
+        # The free instance has 512 MB of RAM. Whole genomes go through the CLI.
+        value: "8000000"
+      - key: CYANOSCOPE_MAX_ALIGNMENT_CELLS
+        value: "9000000"
+      - key: CYANOSCOPE_MAX_CONCURRENT_JOBS
+        value: "2"
+      - key: PYTHONUNBUFFERED
+        value: "1"
+
+  - type: web
+    name: cyanoscope-web
+    runtime: static
+    plan: free
+    rootDir: web
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    autoDeployTrigger: commit
+    envVars:
+      - key: VITE_API_URL
+        # Vite bakes this in at build time, so changing it needs a rebuild with
+        # "Clear build cache & deploy", not a restart.
+        sync: false
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+    routes:
+      # Single-page app: the client router owns unknown paths.
+      - type: rewrite
+        source: /*
+        destination: /index.html

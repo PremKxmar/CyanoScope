@@ -1,0 +1,102 @@
+[project]
+name = "cyanoscope"
+version = "0.1.0"
+description = "A comparative genomics platform for cyanobacterial genomes: alignment, sketching, phylogeny, motifs and profile HMMs."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [{ name = "Prem Kumar" }]
+keywords = ["bioinformatics", "genomics", "cyanobacteria", "sequence-alignment", "phylogenetics"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+
+dependencies = [
+    "numpy>=1.26",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "typer>=0.15",
+    "rich>=13.9",
+    "httpx>=0.28",
+    "python-multipart>=0.0.18",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "biopython>=1.84",  # test-only cross-check oracle for alignment scores
+]
+
+[project.scripts]
+cyanoscope = "cyanoscope.cli:app"
+
+[project.urls]
+Homepage = "https://github.com/premkumar/cyanoscope"
+Repository = "https://github.com/premkumar/cyanoscope"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cyanoscope"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "C4", "SIM", "RUF", "NPY"]
+ignore = ["N806", "N803", "E501"]  # matrix/sequence vars are conventionally uppercase in this domain
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["N802"]
+# `Depends(...)` in a default argument is how FastAPI dependency injection is
+# written; B008 is warning about a pattern that is correct here.
+"src/cyanoscope/api/main.py" = ["B008"]
+
+[tool.mypy]
+# 3.12, not 3.11: NumPy's bundled stubs use PEP 695 `type` statements, which mypy
+# refuses to parse under an older target. The package itself still runs on 3.11 --
+# this only sets the grammar mypy reads dependencies with.
+python_version = "3.12"
+packages = ["cyanoscope"]
+mypy_path = "src"
+strict = true
+warn_return_any = true
+disallow_untyped_defs = true
+# Without this, mypy does not understand that a pydantic field with a default is
+# optional at construction, and reports every model instantiation as missing
+# arguments.
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["Bio.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+filterwarnings = [
+    # Biopython is a test-only dependency and renamed these attributes; the old
+    # names are what work across the versions CI may resolve.
+    "ignore:The attribute .* was renamed:DeprecationWarning",
+    "ignore::UserWarning:Bio",
+]
+markers = [
+    "slow: marks tests that take more than a second",
+    "genomes: requires downloaded genomes in data/genomes",
+]
+asyncio_mode = "auto"
