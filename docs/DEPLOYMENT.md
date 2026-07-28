@@ -8,9 +8,21 @@ site for the frontend. Both run on free tiers.
 
 1. Push this repository to GitHub.
 2. In Render: **New → Blueprint**, select the repository, apply.
-3. Render creates `cyanoscope-api` and `cyanoscope-web` and wires them together —
-   the API's `CYANOSCOPE_CORS_ORIGINS` is set from the web service's host, and the
-   frontend's `VITE_API_URL` from the API's, so neither URL is hardcoded.
+3. Render creates `cyanoscope-api` (Docker) and `cyanoscope-web` (static site).
+
+The two URLs are **not** wired automatically. Render's `fromService` only yields a
+bare hostname, but `VITE_API_URL` has to carry a scheme or the browser reads it as
+a relative path, and a CORS origin has to match `https://host` exactly. So two
+values are set by hand after the first deploy:
+
+| Service | Variable | Value |
+|---|---|---|
+| `cyanoscope-web` | `VITE_API_URL` | the API's URL, e.g. `https://cyanoscope-api.onrender.com` |
+| `cyanoscope-api` | `CYANOSCOPE_CORS_ORIGINS` | the site's URL, e.g. `https://cyanoscope-web.onrender.com` |
+
+Order matters: deploy the API first so its URL exists, set `VITE_API_URL`, then
+build the frontend. Vite inlines the value at build time, so changing it later
+requires **Clear build cache & deploy** — a restart will not pick it up.
 
 First deploy takes 5–10 minutes (mostly the Docker build). Subsequent pushes to
 `main` deploy automatically.
@@ -23,20 +35,23 @@ for this reason. If you want the demo to be reliably fast for someone clicking a
 link, either upgrade the API service to the paid Starter tier or add an external
 uptime pinger against `/api/health`.
 
-### Genomes are not on the deployed instance
+### Regions, not whole genomes
 
-The container ships only the committed marker gene fixtures (28 KB). The five
-genomes are 18 MB and are downloaded on demand, and a free instance has an
-ephemeral filesystem, so `/api/genomes` will report `available: false` for all
-five. This is deliberate:
+The five genomes are 18 MB and a free instance has an ephemeral filesystem, so
+nothing downloaded at runtime survives a sleep. The container therefore ships the
+marker gene fixtures (28 KB) plus a committed 250 kb region of each genome
+(1.2 MB), each centred on a real rRNA operon. Every tool in the UI works on a
+cold instance with no download; `/api/genomes` reports `available: true` and
+`is_region: true`, and the UI labels the difference rather than pretending the
+slice is the chromosome.
 
-- the UI works entirely from the bundled marker genes;
-- whole-genome work belongs on a machine with real memory, via the CLI;
-- `CYANOSCOPE_MAX_UPLOAD_BASES` is set to 8 Mb on the deployed instance to keep a
-  512 MB container from being OOM-killed by a single request.
+`CYANOSCOPE_MAX_UPLOAD_BASES` is lowered to 8 Mb on the deployed instance so a
+single request cannot get a 512 MB container OOM-killed. Whole-genome work
+belongs on a machine with real memory, via the CLI.
 
-To have genomes available in a hosted deployment, attach a Render disk mounted at
-`/app/data/genomes` and run `cyanoscope fetch` once.
+To serve full genomes from a hosted deployment, attach a Render disk mounted at
+`/app/data/genomes` and run `cyanoscope fetch` once; the API prefers a full
+genome over a region whenever one is present.
 
 ## Configuration
 
